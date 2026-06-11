@@ -1,0 +1,159 @@
+<div class="auth-page">
+  <div class="auth-card fade-up" style="max-width:520px">
+
+    <div class="auth-logo">
+      <div class="al-icon">🎓</div>
+      <h1>Créer un compte</h1>
+      <p>EduAssist Sénégal · Programme BFEM & Bac 🇸🇳</p>
+    </div>
+
+    <!-- Étapes -->
+    <div class="d-flex align-items-center gap-2 mb-4">
+      <div class="flex-grow-1" style="height:3px;border-radius:2px" [style.background]="step>=1?'var(--primary)':'var(--border)'"></div>
+      <div class="d-flex align-items-center justify-content-center rounded-circle fw-700"
+           style="width:28px;height:28px;font-size:.75rem;flex-shrink:0"
+           [class.bg-primary]="step>=1" [class.text-white]="step>=1" [class.bg-light]="step<1">1</div>
+      <div class="flex-grow-1" style="height:3px;border-radius:2px" [style.background]="step>=2?'var(--primary)':'var(--border)'"></div>
+      <div class="d-flex align-items-center justify-content-center rounded-circle fw-700"
+           style="width:28px;height:28px;font-size:.75rem;flex-shrink:0"
+           [class.bg-primary]="step>=2" [class.text-white]="step>=2" [class.bg-light]="step<2">2</div>
+      <div class="flex-grow-1" style="height:3px;border-radius:2px" [style.background]="step>=2?'var(--primary)':'var(--border)'"></div>
+    </div>
+
+    <!-- Succès -->
+    <div *ngIf="success" class="text-center py-2">
+      <div style="font-size:3.5rem;margin-bottom:1rem">📬</div>
+      <h4 class="fw-700 mb-2">Vérifie ta boîte mail !</h4>
+      <p class="text-sm mb-3" style="color:var(--muted)">
+        Un email de confirmation a été envoyé à <strong>{{registeredEmail}}</strong>.
+      </p>
+      <ol class="text-start text-sm mb-3" style="color:var(--muted);padding-left:1.25rem;line-height:2">
+        <li>Ouvre l'email de <strong>EduAssist</strong></li>
+        <li>Clique sur <strong>« Confirmer mon email »</strong></li>
+        <li>Ton accès est activé pour <strong>1 an scolaire</strong> 🎉</li>
+      </ol>
+      <button (click)="resend()" [disabled]="resending" class="btn btn-outline-primary btn-sm mb-3 w-100">
+        {{resending ? 'Envoi en cours…' : '📤 Renvoyer l\'email de confirmation'}}
+      </button>
+      <p class="text-sm mb-0" style="color:var(--muted)">
+        <a routerLink="/login" class="text-primary fw-600 text-decoration-none">← Retour à la connexion</a>
+      </p>
+    </div>
+
+    <!-- Formulaire -->
+    <div *ngIf="!success">
+      <div *ngIf="error" class="auth-error">
+        <i class="bi bi-exclamation-circle me-2"></i>{{error}}
+      </div>
+
+      <!-- Étape 1 : Informations -->
+      <div *ngIf="step===1">
+        <p class="text-sm text-center mb-3" style="color:var(--muted)">
+          <i class="bi bi-info-circle me-1"></i>Étape 1 — Tes informations personnelles
+        </p>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <div class="auth-field">
+              <label>Prénom *</label>
+              <input type="text" class="form-control" [(ngModel)]="firstName" placeholder="Fatou">
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="auth-field">
+              <label>Nom *</label>
+              <input type="text" class="form-control" [(ngModel)]="lastName" placeholder="Diallo">
+            </div>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Adresse email *</label>
+          <input type="email" class="form-control" [(ngModel)]="email" placeholder="ton@email.sn">
+        </div>
+        <div class="auth-field">
+          <label>Mot de passe *</label>
+          <div class="input-group">
+            <input [type]="show?'text':'password'" class="form-control" [(ngModel)]="password" placeholder="Minimum 8 caractères">
+            <button type="button" class="input-group-text bg-light border-secondary-subtle" (click)="show=!show">
+              <i class="bi" [class.bi-eye]="!show" [class.bi-eye-slash]="show"></i>
+            </button>
+          </div>
+          <div class="d-flex gap-2 flex-wrap mt-2">
+            <span *ngFor="let r of pwdRules" class="badge badge-pill text-xs"
+                  [class.bg-success-soft]="r.ok" [class.bg-light]="!r.ok"
+                  [style.color]="r.ok?'#065f46':'var(--muted)'">
+              {{r.ok?'✓':'○'}} {{r.label}}
+            </span>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>WhatsApp <span style="color:var(--muted);font-weight:400">(optionnel)</span></label>
+          <input type="tel" class="form-control" [(ngModel)]="whatsapp" placeholder="+221771234567">
+          <div class="text-xs mt-1" style="color:var(--muted)">Pour recevoir tes rappels de révision 📱</div>
+        </div>
+        <button class="btn-auth" (click)="next()">
+          Suivant — Choisir mon niveau <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+
+      <!-- Étape 2 : Niveau -->
+      <div *ngIf="step===2">
+        <p class="text-sm text-center mb-3" style="color:var(--muted)">
+          <i class="bi bi-info-circle me-1"></i>Étape 2 — Ton niveau scolaire actuel
+        </p>
+
+        <p class="text-xs fw-700 text-uppercase mb-2" style="color:var(--muted);letter-spacing:.08em">
+          🏫 Collège — Préparation BFEM
+        </p>
+        <div class="level-grid mb-3">
+          <div *ngFor="let l of collegeLevels" class="level-item" [class.sel]="selectedLevel===l.value" (click)="selectedLevel=l.value">
+            <div class="li-name">{{l.displayName}}</div>
+            <div class="li-sub">{{l.subjects.slice(0,3).join(' · ')}}</div>
+            <div *ngIf="l.examYear" class="li-exam">🏆 BFEM</div>
+          </div>
+        </div>
+
+        <p class="text-xs fw-700 text-uppercase mb-2" style="color:var(--muted);letter-spacing:.08em">
+          🏛️ Lycée — Préparation Bac
+        </p>
+        <div class="level-grid mb-3" style="grid-template-columns:repeat(3,1fr)">
+          <div *ngFor="let l of lyceeLevels" class="level-item" [class.sel]="selectedLevel===l.value" (click)="selectedLevel=l.value">
+            <div class="li-name">{{l.displayName}}</div>
+            <div *ngIf="l.examYear" class="li-exam">🏆 BAC</div>
+          </div>
+        </div>
+
+        <!-- Matières du niveau -->
+        <div *ngIf="selectedLevel" class="p-3 rounded-3 mb-3" style="background:rgba(79,70,229,.06);border:1px solid rgba(79,70,229,.2)">
+          <div class="text-xs fw-700 text-uppercase mb-2" style="color:var(--primary);letter-spacing:.08em">
+            📚 Matières de {{levelLabel(selectedLevel)}}
+          </div>
+          <div class="d-flex flex-wrap gap-1">
+            <span *ngFor="let s of levelSubjects" class="badge bg-primary-soft text-xs">{{s}}</span>
+          </div>
+        </div>
+
+        <!-- Info 1 an -->
+        <div class="p-3 rounded-3 mb-3" style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2)">
+          <p class="text-sm fw-700 mb-1" style="color:#065f46">📅 Accès valable 1 an scolaire</p>
+          <p class="text-xs mb-0" style="color:var(--muted)">Ton accès est activé pour 1 an après confirmation de ton email.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary flex-shrink-0" (click)="step=1">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button class="btn-auth" style="flex:1" (click)="submit()" [disabled]="loading||!selectedLevel">
+            <span *ngIf="!loading"><i class="bi bi-check-circle me-2"></i>Créer mon compte</span>
+            <span *ngIf="loading"><span class="spinner-border spinner-border-sm me-2"></span>Inscription…</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-sm mt-3 mb-0" style="color:var(--muted)">
+        Déjà inscrit ?
+        <a routerLink="/login" class="text-primary fw-600 text-decoration-none"> Se connecter</a>
+      </p>
+    </div>
+
+  </div>
+</div>

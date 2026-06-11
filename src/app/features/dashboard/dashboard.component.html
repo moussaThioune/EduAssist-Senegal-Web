@@ -1,0 +1,174 @@
+<div class="fade-up">
+
+  <!-- En-tête -->
+  <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-800 mb-1" style="font-size:1.4rem;color:var(--text)">
+        {{greeting}}, {{user?.firstName}} ! 👋
+      </h2>
+      <p class="text-sm mb-0" style="color:var(--muted)">
+        {{user?.levelDisplayName}} · {{user?.cycle}} ·
+        <strong style="color:var(--primary)">Programme sénégalais 🇸🇳</strong>
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a *ngIf="user?.examYear && user?.exam==='BFEM'" [routerLink]="['/chat']" [queryParams]="{mode:'BFEM'}"
+         class="badge badge-pill badge-bfem text-decoration-none" style="font-size:.8rem;padding:.5rem .875rem">
+        🎓 Préparer le BFEM
+      </a>
+      <a *ngIf="user?.examYear && user?.exam==='Baccalauréat'" [routerLink]="['/chat']" [queryParams]="{mode:'BAC'}"
+         class="badge badge-pill badge-bac text-decoration-none" style="font-size:.8rem;padding:.5rem .875rem">
+        🏆 Préparer le Bac
+      </a>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#eff6ff;color:#1d4ed8">⭐</div>
+        <div><div class="sc-val">{{stats?.totalPoints || 0}}</div><div class="sc-lbl">Points gagnés</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#d1fae5;color:#065f46">✅</div>
+        <div><div class="sc-val">{{stats?.totalCoursesCompleted || 0}}</div><div class="sc-lbl">Cours terminés</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#fef3c7;color:#92400e">📖</div>
+        <div><div class="sc-val">{{stats?.totalCoursesStarted || 0}}</div><div class="sc-lbl">Cours en cours</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#ede9fe;color:#5b21b6">📚</div>
+        <div><div class="sc-val">{{stats?.totalLessonsCompleted || 0}}</div><div class="sc-lbl">Leçons réalisées</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Colonne gauche -->
+    <div class="col-lg-4">
+
+      <!-- Mes matières -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <span class="ch-title"><i class="bi bi-bookmark-fill"></i> Mes matières</span>
+        </div>
+        <div class="p-3">
+          <div *ngIf="loadingSubjects" class="text-center py-3">
+            <div class="spinner mx-auto"></div>
+          </div>
+          <div *ngIf="!loadingSubjects && subjects.length===0" class="empty">
+            <span class="empty-icon bi bi-book"></span>
+            <p>Commence un cours pour voir ta progression</p>
+          </div>
+          <div *ngFor="let s of subjects" class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-sm fw-600">{{subjectEmoji(s.name)}} {{s.name}}</span>
+              <span class="text-xs fw-700" style="color:var(--primary)">{{s.progressPercent | number:'1.0-0'}}%</span>
+            </div>
+            <div class="prog-bar">
+              <div class="prog-fill" [style.width.%]="s.progressPercent"></div>
+            </div>
+            <div class="text-xs mt-1" style="color:var(--muted)">{{s.completedCourses}}/{{s.totalCourses}} cours</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raccourcis IA -->
+      <div class="d-flex flex-column gap-2">
+        <a [routerLink]="['/chat']" class="text-decoration-none">
+          <div class="card card-hover p-3" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border:none;color:#fff">
+            <div class="fw-700 mb-1">🤖 Assistant IA</div>
+            <div class="text-sm" style="opacity:.85">Pose tes questions sur n'importe quelle matière</div>
+          </div>
+        </a>
+        <a [routerLink]="['/chat']" [queryParams]="{mode:'REVISION_SHEET'}" class="text-decoration-none">
+          <div class="card card-hover p-3" style="background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff">
+            <div class="fw-700 mb-1">📄 Fiche de révision</div>
+            <div class="text-sm" style="opacity:.85">Génération automatique de fiches</div>
+          </div>
+        </a>
+        <a [routerLink]="['/chat']" [queryParams]="{mode:'PHOTO'}" class="text-decoration-none">
+          <div class="card card-hover p-3" style="background:linear-gradient(135deg,#0891b2,#0ea5e9);border:none;color:#fff">
+            <div class="fw-700 mb-1">📸 Photo d'exercice</div>
+            <div class="text-sm" style="opacity:.85">Prends une photo, l'IA explique</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Cours récents -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-title"><i class="bi bi-collection-fill"></i> Cours récents</span>
+          <a routerLink="/courses" class="ch-action">Voir tout <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="p-3">
+          <div *ngIf="loadingCourses" class="text-center py-4">
+            <div class="spinner mx-auto"></div>
+          </div>
+          <div *ngIf="!loadingCourses && courses.length===0" class="empty">
+            <span class="empty-icon bi bi-collection"></span>
+            <h5>Aucun cours disponible</h5>
+          </div>
+          <div class="row g-3">
+            <div *ngFor="let c of courses" class="col-sm-6">
+              <div class="course-card" [routerLink]="['/courses', c.id]">
+                <div class="cc-thumb" [style.background]="gradient(c.subject)">
+                  <span>{{subjectEmoji(c.subject)}}</span>
+                </div>
+                <div class="cc-body">
+                  <div class="cc-subj" style="color:rgba(79,70,229,.9)">{{c.subject}}</div>
+                  <div class="cc-title">{{c.title}}</div>
+                  <div class="cc-meta">
+                    <span><i class="bi bi-clock"></i> {{c.durationMinutes}} min</span>
+                    <span><i class="bi bi-collection"></i> {{c.totalLessons}} leçons</span>
+                    <span *ngIf="c.progressStatus==='COMPLETED'" class="ms-auto">
+                      <span class="badge-pill badge-done">✅ Terminé</span>
+                    </span>
+                    <span *ngIf="c.progressStatus==='IN_PROGRESS'" class="ms-auto">
+                      <span class="badge-pill badge-wip">▶ En cours</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="cc-footer">
+                  <div class="prog-bar prog-sm">
+                    <div class="prog-fill" [style.width.%]="c.completionPercent"></div>
+                  </div>
+                  <div class="text-xs mt-1" style="color:var(--muted)">{{c.completionPercent | number:'1.0-0'}}% complété</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bannière examen -->
+          <div *ngIf="user?.examYear" class="mt-3 p-3 rounded-3"
+               style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <span style="font-size:1.75rem">🏆</span>
+              <div class="flex-grow-1">
+                <div class="fw-700" style="color:#92400e">Prépare ton {{user?.exam}} — Programme sénégalais</div>
+                <div class="text-sm mt-1" style="color:#b45309">Exercices corrigés, fiches de révision et IA spécialisé disponibles</div>
+              </div>
+              <a [routerLink]="['/chat']" [queryParams]="{mode: user?.exam==='BFEM'?'BFEM':'BAC'}"
+                 class="btn btn-sm fw-700 text-decoration-none"
+                 style="background:#92400e;color:#fff;border-radius:8px;padding:.5rem 1rem;white-space:nowrap">
+                Commencer →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

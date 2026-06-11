@@ -1,0 +1,110 @@
+<div class="fade-up">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-800 mb-1" style="font-size:1.4rem;color:var(--text)">Mes cours</h2>
+      <p class="text-sm mb-0" style="color:var(--muted)">{{courses.length}} cours disponibles</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm" [class.btn-primary]="view==='grid'" [class.btn-outline-secondary]="view!='grid'" (click)="view='grid'">
+        <i class="bi bi-grid-3x3-gap"></i>
+      </button>
+      <button class="btn btn-sm" [class.btn-primary]="view==='list'" [class.btn-outline-secondary]="view!='list'" (click)="view='list'">
+        <i class="bi bi-list-ul"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-secondary"></i></span>
+          <input type="text" class="form-control border-start-0" placeholder="Rechercher un cours..."
+                 [(ngModel)]="search" (ngModelChange)="onSearch()">
+          <button *ngIf="search" class="btn btn-light border" (click)="search='';load()"><i class="bi bi-x"></i></button>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="d-flex flex-wrap gap-1">
+          <button class="btn btn-sm" [class.btn-primary]="activeSubject===''" [class.btn-outline-secondary]="activeSubject!==''" (click)="filterSubject('')">
+            Toutes
+          </button>
+          <button *ngFor="let s of subjects" class="btn btn-sm" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                  [class.btn-primary]="activeSubject===s" [class.btn-outline-secondary]="activeSubject!==s" (click)="filterSubject(s)">
+            {{icon(s)}} {{s}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner mx-auto"></div>
+  </div>
+
+  <div *ngIf="!loading && courses.length===0" class="text-center py-5">
+    <div style="font-size:3.5rem">🔍</div>
+    <h4 class="mt-2 fw-700">Aucun cours trouvé</h4>
+    <button class="btn btn-outline-primary mt-2" (click)="activeSubject='';search='';load()">Voir tout</button>
+  </div>
+
+  <!-- Vue grille -->
+  <div *ngIf="!loading && view==='grid'" class="row g-3">
+    <div class="col-sm-6 col-lg-4" *ngFor="let c of courses">
+      <div class="course-card" [routerLink]="['/courses', c.id]">
+        <div class="cc-thumb" [style.background]="gradient(c.subject)">
+          <span>{{icon(c.subject)}}</span>
+          <span class="badge badge-pill position-absolute top-0 end-0 m-2" [ngClass]="diffClass(c.difficulty)" style="font-size:.65rem">
+            {{diffLabel(c.difficulty)}}
+          </span>
+        </div>
+        <div class="cc-body">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="cc-subj" style="color:var(--primary)">{{c.subject}}</div>
+            <span *ngIf="c.progressStatus!=='NOT_STARTED'" class="badge badge-pill"
+                  [class.badge-done]="c.progressStatus==='COMPLETED'"
+                  [class.badge-wip]="c.progressStatus==='IN_PROGRESS'" style="font-size:.65rem">
+              {{statusLabel(c.progressStatus)}}
+            </span>
+          </div>
+          <div class="cc-title">{{c.title}}</div>
+          <p class="text-sm mb-2" style="color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">
+            {{c.description}}
+          </p>
+          <div class="cc-meta">
+            <span><i class="bi bi-clock me-1"></i>{{c.durationMinutes}} min</span>
+            <span><i class="bi bi-collection me-1"></i>{{c.totalLessons}} leçons</span>
+          </div>
+        </div>
+        <div class="cc-footer">
+          <div class="prog-bar prog-sm"><div class="prog-fill" [style.width.%]="c.completionPercent"></div></div>
+          <div class="d-flex justify-content-between mt-1">
+            <small class="text-sm" style="color:var(--muted)">{{c.completionPercent | number:'1.0-0'}}% complété</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vue liste -->
+  <div *ngIf="!loading && view==='list'" class="d-flex flex-column gap-2">
+    <div *ngFor="let c of courses" class="card card-hover p-3 d-flex flex-row align-items-center gap-3"
+         [routerLink]="['/courses', c.id]" style="cursor:pointer">
+      <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+           style="width:50px;height:50px;font-size:1.4rem" [style.background]="gradient(c.subject)">
+        {{icon(c.subject)}}
+      </div>
+      <div class="flex-grow-1" style="min-width:0">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="fw-700 text-sm">{{c.title}}</span>
+          <span class="badge badge-pill text-xs" [ngClass]="diffClass(c.difficulty)">{{diffLabel(c.difficulty)}}</span>
+        </div>
+        <div class="text-xs mt-1" style="color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          {{c.subject}} · {{c.durationMinutes}} min · {{c.totalLessons}} leçons
+        </div>
+        <div class="prog-bar prog-sm mt-2"><div class="prog-fill" [style.width.%]="c.completionPercent"></div></div>
+      </div>
+      <i class="bi bi-chevron-right text-secondary flex-shrink-0"></i>
+    </div>
+  </div>
+</div>

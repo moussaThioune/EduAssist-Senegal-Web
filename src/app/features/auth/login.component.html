@@ -1,0 +1,57 @@
+<div class="auth-page">
+  <div class="auth-card fade-up" style="max-width:440px">
+
+    <div class="auth-logo">
+      <div class="al-icon">🎓</div>
+      <h1>EduAssist Sénégal</h1>
+      <p>Programme BFEM & Bac · 6ème → Terminale 🇸🇳</p>
+    </div>
+
+    <!-- Erreur auth -->
+    <div *ngIf="error && errorType==='auth'" class="auth-error">
+      <i class="bi bi-exclamation-circle me-2"></i>{{error}}
+    </div>
+
+    <!-- Compte non vérifié -->
+    <div *ngIf="errorType==='unverified'" class="auth-error" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">
+      <p class="fw-700 mb-1"><i class="bi bi-envelope-exclamation me-2"></i>Email non confirmé</p>
+      <p class="text-sm mb-2">Clique sur le lien envoyé à <strong>{{f['email'].value}}</strong></p>
+      <button (click)="resendVerification()" [disabled]="resending" class="btn btn-sm" style="background:#92400e;color:#fff;border:none;border-radius:6px;font-family:inherit">
+        {{resending ? 'Envoi…' : '📤 Renvoyer le lien'}}
+      </button>
+      <span *ngIf="resendSuccess" class="ms-2 text-sm" style="color:#065f46">✅ Envoyé !</span>
+    </div>
+
+    <!-- Accès expiré -->
+    <div *ngIf="errorType==='expired'" class="auth-error">
+      <p class="fw-700 mb-1"><i class="bi bi-calendar-x me-2"></i>Accès expiré</p>
+      <p class="text-sm mb-0">{{error}}</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="auth-field">
+        <label>Adresse email</label>
+        <input type="email" class="form-control" formControlName="email" placeholder="ton@email.sn" autocomplete="email">
+        <div *ngIf="f['email'].touched && f['email'].invalid" class="text-danger text-xs mt-1">Email invalide</div>
+      </div>
+      <div class="auth-field">
+        <label>Mot de passe</label>
+        <input [type]="show?'text':'password'" class="form-control" formControlName="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-auth" [disabled]="loading">
+        <span *ngIf="!loading"><i class="bi bi-box-arrow-in-right me-2"></i>Se connecter</span>
+        <span *ngIf="loading"><span class="spinner-border spinner-border-sm me-2"></span>Connexion…</span>
+      </button>
+    </form>
+
+    <div class="d-flex gap-2 mt-3">
+      <button (click)="demo()" class="btn btn-outline-secondary btn-sm flex-fill">⚡ Démo élève</button>
+      <button (click)="demoAdmin()" class="btn btn-outline-secondary btn-sm flex-fill">🛡️ Démo admin</button>
+    </div>
+
+    <p class="text-center text-sm mt-3 mb-0" style="color:var(--muted)">
+      Pas encore inscrit ?
+      <a routerLink="/register" class="text-primary fw-600 text-decoration-none"> Créer un compte</a>
+    </p>
+  </div>
+</div>

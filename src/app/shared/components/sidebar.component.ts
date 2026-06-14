@@ -23,7 +23,8 @@ import { User } from '../../core/models/models';
     <div class="s-avatar">{{initials}}</div>
     <div style="flex:1;min-width:0">
       <div class="s-name">{{user.firstName}} {{user.lastName}}</div>
-      <div class="s-level">{{user.levelDisplayName}} · {{user.cycle}}</div>
+      <div class="s-level" *ngIf="user.levelDisplayName">{{user.levelDisplayName}} · {{user.cycle}}</div>
+      <div class="s-level" *ngIf="!user.levelDisplayName && user.subject">👨‍🏫 {{user.subject}}</div>
     </div>
     <div class="s-pts">⭐ {{user.totalPoints}}</div>
   </div>
@@ -40,6 +41,15 @@ import { User } from '../../core/models/models';
     <a routerLink="/courses" routerLinkActive="active" class="nav-item" (click)="close()">
       <i class="bi bi-collection"></i> Mes cours
     </a>
+    <a routerLink="/devoirs" routerLinkActive="active" class="nav-item" (click)="close()">
+      <i class="bi bi-journal-check"></i> Devoirs
+    </a>
+    <a *ngIf="user?.role==='TEACHER' || isAdmin" routerLink="/my-courses" routerLinkActive="active" class="nav-item" (click)="close()">
+      <i class="bi bi-easel"></i> Gérer mes cours
+    </a>
+    <a routerLink="/classes" routerLinkActive="active" class="nav-item" (click)="close()">
+      <i class="bi bi-camera-video"></i> Classe virtuelle
+    </a>
 
     <div class="nav-label">Outils IA</div>
     <a routerLink="/chat" routerLinkActive="active" class="nav-item" (click)="close()">
@@ -48,7 +58,7 @@ import { User } from '../../core/models/models';
     <a *ngIf="user?.examYear" [routerLink]="['/chat']" [queryParams]="{mode: user?.exam==='BFEM'?'BFEM':'BAC'}" routerLinkActive="active" class="nav-item" (click)="close()">
       <i class="bi bi-trophy"></i> Prépa. {{user?.exam}}
     </a>
-    <a [routerLink]="['/chat']" [queryParams]="{mode:'REVISION_SHEET'}" routerLinkActive="active" class="nav-item" (click)="close()">
+    <a *ngIf="showRevisionSheet" [routerLink]="['/chat']" [queryParams]="{mode:'REVISION_SHEET'}" routerLinkActive="active" class="nav-item" (click)="close()">
       <i class="bi bi-file-earmark-text"></i> Fiches révision
     </a>
     <a [routerLink]="['/chat']" [queryParams]="{mode:'PHOTO'}" routerLinkActive="active" class="nav-item" (click)="close()">
@@ -89,6 +99,12 @@ export class SidebarComponent implements OnInit {
 
   get initials() { return this.user ? (this.user.firstName[0]+this.user.lastName[0]).toUpperCase() : '?'; }
   get isAdmin()   { return this.user?.role === 'ADMIN'; }
+
+  /** Fiches de révision désactivées pour le collège (6e, 5e, 4e, 3e) */
+  get showRevisionSheet() {
+    const collegeLevels: string[] = ['SIXIEME', 'CINQUIEME', 'QUATRIEME', 'TROISIEME'];
+    return !this.user?.level || !collegeLevels.includes(this.user.level);
+  }
   close()   { this.closed.emit(); }
   logout()  { this.auth.logout(); }
 

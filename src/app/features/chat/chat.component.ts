@@ -25,9 +25,9 @@ import { marked } from 'marked';
   <!-- Barre de modes -->
   <div class="chat-mode-bar mb-3">
     <button class="mode-btn" [class.active]="mode==='CHAT'" (click)="setMode('CHAT')">💬 Chat libre</button>
-    <button class="mode-btn mode-bfem" [class.active]="mode==='BFEM'" (click)="setMode('BFEM')">🎓 Prépa. BFEM</button>
-    <button class="mode-btn mode-bac" [class.active]="mode==='BAC'" (click)="setMode('BAC')">🏆 Prépa. Bac</button>
-    <button class="mode-btn mode-sheet" [class.active]="mode==='REVISION_SHEET'" (click)="setMode('REVISION_SHEET')">📄 Fiche révision</button>
+    <button *ngIf="showBfemPrep" class="mode-btn mode-bfem" [class.active]="mode==='BFEM'" (click)="setMode('BFEM')">🎓 Prépa. BFEM</button>
+    <button *ngIf="showBacPrep" class="mode-btn mode-bac" [class.active]="mode==='BAC'" (click)="setMode('BAC')">🏆 Prépa. Bac</button>
+    <button *ngIf="showRevisionSheet" class="mode-btn mode-sheet" [class.active]="mode==='REVISION_SHEET'" (click)="setMode('REVISION_SHEET')">📄 Fiche révision</button>
     <button class="mode-btn mode-photo" [class.active]="mode==='PHOTO'" (click)="setMode('PHOTO')">📸 Photo exercice</button>
   </div>
 
@@ -272,15 +272,45 @@ export class ChatComponent implements OnInit, AfterViewChecked {
     this.auth.user$.subscribe(u => {
       this.user = u;
       if (u?.examYear) this.mode = u.exam === 'BFEM' ? 'BFEM' : 'BAC';
+      this.sanitizeMode();
     });
     this.chatSvc.messages$.subscribe(m => { this.messages = m; this.shouldScroll = true; });
     this.chatSvc.getSessions().subscribe({ next: s => this.sessions = s, error: () => {} });
-    this.route.queryParams.subscribe(p => { if (p['mode']) this.mode = p['mode'] as ChatMode; if (p['subject']) this.subject = p['subject']; });
+    this.route.queryParams.subscribe(p => {
+      if (p['mode']) this.mode = p['mode'] as ChatMode;
+      if (p['subject']) this.subject = p['subject'];
+      this.sanitizeMode();
+    });
   }
 
   ngAfterViewChecked() { if (this.shouldScroll) { this.scroll(); this.shouldScroll = false; } }
 
   setMode(m: ChatMode) { this.mode = m; if (m !== 'REVISION_SHEET') this.sheet = null; }
+
+  /** Remet le mode sur CHAT si le mode courant n'est pas autorisé pour le niveau de l'élève */
+  private sanitizeMode() {
+    if (this.mode === 'REVISION_SHEET' && !this.showRevisionSheet) this.mode = 'CHAT';
+    if (this.mode === 'BFEM' && !this.showBfemPrep) this.mode = 'CHAT';
+    if (this.mode === 'BAC' && !this.showBacPrep) this.mode = 'CHAT';
+  }
+
+  /** Fiches de révision désactivées pour le collège (6e, 5e, 4e, 3e) */
+  get showRevisionSheet() {
+    const collegeLevels: string[] = ['SIXIEME', 'CINQUIEME', 'QUATRIEME', 'TROISIEME'];
+    return !this.user?.level || !collegeLevels.includes(this.user.level);
+  }
+
+  /** Prépa. BFEM masquée en 6e, 5e et 4e (réservée à la 3e et au lycée) */
+  get showBfemPrep() {
+    const hiddenLevels: string[] = ['SIXIEME', 'CINQUIEME', 'QUATRIEME'];
+    return !this.user?.level || !hiddenLevels.includes(this.user.level);
+  }
+
+  /** Prépa. Bac masquée en 6e, 5e et 4e (réservée au lycée) */
+  get showBacPrep() {
+    const hiddenLevels: string[] = ['SIXIEME', 'CINQUIEME', 'QUATRIEME'];
+    return !this.user?.level || !hiddenLevels.includes(this.user.level);
+  }
 
   get modeLabel() {
     if (this.mode === 'BFEM') return '🎓 Préparation BFEM — Sénégal';

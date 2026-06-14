@@ -36,7 +36,12 @@
       </div>
       <div class="auth-field">
         <label>Mot de passe</label>
-        <input [type]="show?'text':'password'" class="form-control" formControlName="password" placeholder="••••••••" autocomplete="current-password">
+        <div class="input-group">
+          <input [type]="show?'text':'password'" class="form-control" formControlName="password" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="input-group-text bg-light border-secondary-subtle" (click)="show=!show">
+            <i class="bi" [class.bi-eye]="!show" [class.bi-eye-slash]="show"></i>
+          </button>
+        </div>
       </div>
       <button type="submit" class="btn-auth" [disabled]="loading">
         <span *ngIf="!loading"><i class="bi bi-box-arrow-in-right me-2"></i>Se connecter</span>

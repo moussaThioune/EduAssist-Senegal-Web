@@ -1,4 +1,4 @@
-<div class="fade-up">
+<div class="fade-up" *ngIf="user?.role==='STUDENT'">
 
   <!-- En-tête -->
   <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-2">
@@ -90,7 +90,7 @@
             <div class="text-sm" style="opacity:.85">Pose tes questions sur n'importe quelle matière</div>
           </div>
         </a>
-        <a [routerLink]="['/chat']" [queryParams]="{mode:'REVISION_SHEET'}" class="text-decoration-none">
+        <a *ngIf="showRevisionSheet" [routerLink]="['/chat']" [queryParams]="{mode:'REVISION_SHEET'}" class="text-decoration-none">
           <div class="card card-hover p-3" style="background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff">
             <div class="fw-700 mb-1">📄 Fiche de révision</div>
             <div class="text-sm" style="opacity:.85">Génération automatique de fiches</div>
@@ -164,6 +164,146 @@
                  style="background:#92400e;color:#fff;border-radius:8px;padding:.5rem 1rem;white-space:nowrap">
                 Commencer →
               </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TABLEAU DE BORD PROFESSEUR / ADMIN ===== -->
+<div class="fade-up" *ngIf="user && user.role!=='STUDENT'">
+
+  <!-- En-tête -->
+  <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-800 mb-1" style="font-size:1.4rem;color:var(--text)">
+        {{greeting}}, {{user?.firstName}} ! 👋
+      </h2>
+      <p class="text-sm mb-0" style="color:var(--muted)">
+        👨‍🏫 {{user?.subject || 'Professeur'}} ·
+        <strong style="color:var(--primary)">EduAssist Sénégal 🇸🇳</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#eff6ff;color:#1d4ed8">📚</div>
+        <div><div class="sc-val">{{teacherStats?.totalCourses || 0}}</div><div class="sc-lbl">Mes cours</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#d1fae5;color:#065f46">📖</div>
+        <div><div class="sc-val">{{teacherStats?.totalLessons || 0}}</div><div class="sc-lbl">Leçons créées</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#fef3c7;color:#92400e">📝</div>
+        <div><div class="sc-val">{{teacherStats?.totalDevoirs || 0}}</div><div class="sc-lbl">Devoirs créés</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#ede9fe;color:#5b21b6">📥</div>
+        <div><div class="sc-val">{{teacherStats?.totalSubmissions || 0}}</div><div class="sc-lbl">Copies reçues</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Colonne gauche -->
+    <div class="col-lg-4">
+
+      <!-- Raccourcis -->
+      <div class="d-flex flex-column gap-2">
+        <a routerLink="/my-courses" class="text-decoration-none">
+          <div class="card card-hover p-3" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border:none;color:#fff">
+            <div class="fw-700 mb-1">📚 Gérer mes cours</div>
+            <div class="text-sm" style="opacity:.85">Créer et modifier mes cours, leçons et exercices</div>
+          </div>
+        </a>
+        <a routerLink="/devoirs" class="text-decoration-none">
+          <div class="card card-hover p-3" style="background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff">
+            <div class="fw-700 mb-1">📝 Mes devoirs</div>
+            <div class="text-sm" style="opacity:.85">Créer des devoirs avec correction automatique</div>
+          </div>
+        </a>
+        <a routerLink="/classes" class="text-decoration-none">
+          <div class="card card-hover p-3" style="background:linear-gradient(135deg,#0891b2,#0ea5e9);border:none;color:#fff">
+            <div class="fw-700 mb-1">🏫 Classes virtuelles</div>
+            <div class="text-sm" style="opacity:.85">Lancer une visioconférence avec mes élèves</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Classes virtuelles -->
+      <div class="card mt-3">
+        <div class="card-header">
+          <span class="ch-title"><i class="bi bi-camera-video-fill"></i> Classes virtuelles</span>
+          <a routerLink="/classes" class="ch-action">Voir tout <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="p-3">
+          <div *ngIf="loadingMyClassrooms" class="text-center py-3">
+            <div class="spinner mx-auto"></div>
+          </div>
+          <div *ngIf="!loadingMyClassrooms && myClassrooms.length===0" class="empty">
+            <span class="empty-icon bi bi-camera-video"></span>
+            <p>Aucune classe virtuelle créée</p>
+          </div>
+          <div *ngFor="let c of myClassrooms" class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-sm fw-600">{{c.title}}</span>
+            <span class="badge-pill" [style.background]="classroomStatusBg(c.status)" [style.color]="classroomStatusColor(c.status)">
+              {{classroomStatusLabel(c.status)}}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mes cours -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-title"><i class="bi bi-collection-fill"></i> Mes cours</span>
+          <a routerLink="/my-courses" class="ch-action">Gérer <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="p-3">
+          <div *ngIf="loadingMyCourses" class="text-center py-4">
+            <div class="spinner mx-auto"></div>
+          </div>
+          <div *ngIf="!loadingMyCourses && myCourses.length===0" class="empty">
+            <span class="empty-icon bi bi-collection"></span>
+            <h5>Aucun cours créé</h5>
+            <p>Crée ton premier cours depuis « Gérer mes cours »</p>
+          </div>
+          <div class="row g-3">
+            <div *ngFor="let c of myCourses" class="col-sm-6">
+              <div class="course-card" [routerLink]="['/my-courses']">
+                <div class="cc-thumb" [style.background]="gradient(c.subject)">
+                  <span>{{subjectEmoji(c.subject)}}</span>
+                </div>
+                <div class="cc-body">
+                  <div class="cc-subj" style="color:rgba(79,70,229,.9)">{{c.subject}} · {{c.levelDisplayName}}</div>
+                  <div class="cc-title">{{c.title}}</div>
+                  <div class="cc-meta">
+                    <span><i class="bi bi-clock"></i> {{c.durationMinutes}} min</span>
+                    <span><i class="bi bi-collection"></i> {{c.totalLessons}} leçons</span>
+                    <span class="ms-auto">
+                      <span class="badge-pill" [class.badge-done]="c.published" [class.badge-wip]="!c.published">
+                        {{c.published ? '✅ Publié' : '⏳ Brouillon'}}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

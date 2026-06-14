@@ -24,7 +24,8 @@ import { User, LevelInfo, StudentStats, SchoolLevel } from '../../core/models/mo
         <div class="mx-auto mb-3" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:800;color:#fff">{{initials}}</div>
         <h4 class="fw-700 mb-1">{{user?.firstName}} {{user?.lastName}}</h4>
         <p class="text-sm mb-2" style="color:var(--muted)">{{user?.email}}</p>
-        <span class="badge bg-primary-soft fw-700 px-3 py-2">{{user?.levelDisplayName}} · {{user?.cycle}}</span>
+        <span *ngIf="isStudent" class="badge bg-primary-soft fw-700 px-3 py-2">{{user?.levelDisplayName}} · {{user?.cycle}}</span>
+        <span *ngIf="isTeacher" class="badge bg-primary-soft fw-700 px-3 py-2">👨‍🏫 {{user?.subject}}</span>
         <div *ngIf="user?.examYear" class="mt-2">
           <span class="badge badge-pill badge-bfem" *ngIf="user?.exam==='BFEM'">🏆 Année BFEM</span>
           <span class="badge badge-pill badge-bac" *ngIf="user?.exam==='Baccalauréat'">🏆 Année Bac</span>
@@ -42,12 +43,17 @@ import { User, LevelInfo, StudentStats, SchoolLevel } from '../../core/models/mo
         <div class="text-xs mt-1" style="color:var(--muted)">{{user?.daysUntilExpiry}} jours restants</div>
         <div class="prog-bar mt-2"><div class="prog-fill" [style.width.%]="expiryPct"></div></div>
       </div>
-      <!-- Matières -->
-      <div class="card p-3">
+      <!-- Matières (élève) -->
+      <div *ngIf="isStudent" class="card p-3">
         <div class="text-xs fw-700 text-uppercase mb-2" style="color:var(--muted);letter-spacing:.06em">📚 Mes matières</div>
         <div class="d-flex flex-wrap gap-1">
           <span *ngFor="let s of (user?.subjects||[])" class="badge bg-primary-soft text-xs">{{s}}</span>
         </div>
+      </div>
+      <!-- Contact (professeur) -->
+      <div *ngIf="isTeacher" class="card p-3">
+        <div class="text-xs fw-700 text-uppercase mb-2" style="color:var(--muted);letter-spacing:.06em">📞 Contact</div>
+        <div class="text-sm">{{user?.phone}}</div>
       </div>
     </div>
 
@@ -75,15 +81,27 @@ import { User, LevelInfo, StudentStats, SchoolLevel } from '../../core/models/mo
             <label class="d-block text-sm fw-600 mb-1">Email</label>
             <input class="form-control" [value]="user?.email" disabled>
           </div>
-          <div class="mb-3">
+          <div *ngIf="isStudent" class="mb-3">
             <label class="d-block text-sm fw-600 mb-1">WhatsApp <span style="color:var(--muted);font-weight:400">(optionnel)</span></label>
             <input class="form-control" [(ngModel)]="editWhatsapp" placeholder="+221771234567">
             <div class="text-xs mt-1" style="color:var(--muted)">Pour recevoir tes rappels de révision 📱</div>
           </div>
+          <div *ngIf="isTeacher" class="mb-3">
+            <label class="d-block text-sm fw-600 mb-1">Téléphone</label>
+            <input class="form-control" [(ngModel)]="editPhone" placeholder="+221771234567">
+          </div>
         </div>
       </div>
 
-      <div class="card mb-3">
+      <div *ngIf="isStudent" class="card mb-3">
+        <div class="card-header"><span class="ch-title"><i class="bi bi-building"></i> École</span></div>
+        <div class="p-4">
+          <label class="d-block text-sm fw-600 mb-1">Établissement</label>
+          <input class="form-control" [(ngModel)]="editSchool" placeholder="Lycée Blaise Diagne">
+        </div>
+      </div>
+
+      <div *ngIf="isStudent" class="card mb-3">
         <div class="card-header"><span class="ch-title"><i class="bi bi-mortarboard-fill"></i> Niveau scolaire</span></div>
         <div class="p-4">
           <p class="text-sm mb-3" style="color:var(--muted)">Changer de niveau adaptera les cours et l'assistant IA.</p>
@@ -96,6 +114,22 @@ import { User, LevelInfo, StudentStats, SchoolLevel } from '../../core/models/mo
                 <div class="fw-700 text-sm" [style.color]="editLevel===l.value?'var(--primary)':'var(--text)'">{{l.displayName}}</div>
                 <div class="text-xs" style="color:var(--muted)">{{l.cycle}}</div>
                 <div *ngIf="l.examYear" class="text-xs fw-700 mt-1" style="color:#f59e0b">🏆 {{l.exam}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="isTeacher" class="card mb-3">
+        <div class="card-header"><span class="ch-title"><i class="bi bi-journal-bookmark-fill"></i> Matière enseignée</span></div>
+        <div class="p-4">
+          <div class="row g-2">
+            <div class="col-6 col-md-4 col-lg-3" *ngFor="let s of allSubjects">
+              <div class="text-center p-2 rounded-3 cursor-pointer" style="border:1.5px solid;cursor:pointer;transition:all .2s"
+                   [style.border-color]="editSubject===s?'var(--primary)':'var(--border)'"
+                   [style.background]="editSubject===s?'rgba(79,70,229,.07)':'transparent'"
+                   (click)="editSubject=s">
+                <div class="fw-700 text-sm" [style.color]="editSubject===s?'var(--primary)':'var(--text)'">{{s}}</div>
               </div>
             </div>
           </div>
@@ -126,13 +160,24 @@ import { User, LevelInfo, StudentStats, SchoolLevel } from '../../core/models/mo
 export class ProfileComponent implements OnInit {
   user: User|null=null; stats: StudentStats|null=null; levels: LevelInfo[]=[];
   editFirstName=''; editLastName=''; editLevel: SchoolLevel|''=''; editWhatsapp='';
+  editSchool=''; editSubject=''; editPhone='';
   saving=false; saved=false; error='';
 
   constructor(private auth: AuthService) {}
   ngOnInit() {
-    this.auth.user$.subscribe(u=>{this.user=u;if(u){this.editFirstName=u.firstName;this.editLastName=u.lastName;this.editLevel=u.level;this.editWhatsapp=u.whatsappNumber||'';}});
+    this.auth.user$.subscribe(u=>{this.user=u;if(u){
+      this.editFirstName=u.firstName;this.editLastName=u.lastName;this.editLevel=u.level||'';this.editWhatsapp=u.whatsappNumber||'';
+      this.editSchool=u.school||'';this.editSubject=u.subject||'';this.editPhone=u.phone||'';
+    }});
     this.auth.getStats().subscribe({next:s=>this.stats=s,error:()=>{}});
     this.auth.getLevels().subscribe({next:l=>this.levels=l,error:()=>{}});
+  }
+  get isStudent(){ return this.user?.role==='STUDENT'; }
+  get isTeacher(){ return this.user?.role==='TEACHER'; }
+  get allSubjects(){
+    const set = new Set<string>();
+    this.levels.forEach(l=>l.subjects.forEach(s=>set.add(s)));
+    return Array.from(set).sort();
   }
   get initials(){ return this.user?(this.user.firstName[0]+this.user.lastName[0]).toUpperCase():'?'; }
   get expiryPct(){ if(!this.user?.daysUntilExpiry) return 0; return Math.min(100,(this.user.daysUntilExpiry/365)*100); }
@@ -140,7 +185,10 @@ export class ProfileComponent implements OnInit {
   save(){
     if(!this.editFirstName||!this.editLastName){this.error='Prénom et nom requis';return;}
     this.saving=true;this.error='';this.saved=false;
-    this.auth.updateProfile({firstName:this.editFirstName,lastName:this.editLastName,level:this.editLevel as SchoolLevel,whatsappNumber:this.editWhatsapp} as any).subscribe({
+    const payload: any = {firstName:this.editFirstName,lastName:this.editLastName};
+    if(this.isStudent){ payload.level=this.editLevel as SchoolLevel; payload.whatsappNumber=this.editWhatsapp; payload.school=this.editSchool; }
+    if(this.isTeacher){ payload.subject=this.editSubject; payload.phone=this.editPhone; }
+    this.auth.updateProfile(payload).subscribe({
       next:()=>{this.saved=true;this.saving=false;setTimeout(()=>this.saved=false,3000);},
       error:e=>{this.error=e.error?.message||'Erreur';this.saving=false;}
     });

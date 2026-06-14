@@ -124,6 +124,11 @@ import { marked } from 'marked';
                 </div>
 
                 <div *ngIf="currentExercise" style="background:var(--bg);border-radius:10px;padding:20px;margin-bottom:20px">
+                  <span style="display:inline-block;margin-bottom:8px;padding:2px 9px;border-radius:20px;font-size:0.68rem;font-weight:700"
+                    [style.background]="currentExercise.category==='CONSOLIDATION'?'#ede9fe':'#dbeafe'"
+                    [style.color]="currentExercise.category==='CONSOLIDATION'?'#5b21b6':'#1e40af'">
+                    {{ currentExercise.category==='CONSOLIDATION' ? '🔄 Consolidation' : '🎯 Application' }}
+                  </span>
                   <p style="font-size:1rem;font-weight:600;color:var(--text);margin:0">{{ currentExercise.question }}</p>
                 </div>
 

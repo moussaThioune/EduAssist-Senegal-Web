@@ -295,6 +295,15 @@ img { max-width: 100%; }
   &.sel   { border-color:var(--primary-light); background:rgba(99,102,241,.25); .li-name { color:var(--primary-light); } }
 }
 
+// Level picker on a light card (auth-card has a white background)
+.auth-card .level-item {
+  background:var(--bg);
+  .li-name { color:var(--text); }
+  .li-sub  { color:var(--muted); }
+  &:hover { border-color:var(--primary-light); background:rgba(79,70,229,.06); }
+  &.sel   { border-color:var(--primary); background:rgba(79,70,229,.08); .li-name { color:var(--primary); } }
+}
+
 // ─── Utilities ────────────────────────────────────────────────────
 .bg-primary-soft { background:rgba(79,70,229,.1)!important; color:#3730a3!important; }
 .bg-success-soft { background:rgba(16,185,129,.1)!important; color:#065f46!important; }
